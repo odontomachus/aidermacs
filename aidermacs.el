@@ -51,6 +51,10 @@
   "The name or path of the aidermacs program."
   :type 'string)
 
+(defcustom aidermacs-custom-args nil
+  "Extra arguments to be prefixed to the arguments."
+  :type 'function)
+
 (defvar-local aidermacs--current-mode nil
   "Buffer-local variable to track the current aidermacs mode.
 Possible values: `code', `ask', `architect', `help'.")
@@ -345,6 +349,9 @@ set `aidermacs-default-chat-mode' to 'architect' instead."
   (aidermacs-setup-minor-mode)
 
   (let* ((buffer-name (aidermacs-get-buffer-name))
+         (custom-args (if (functionp aidermacs-custom-args)
+                          (funcall aidermacs-custom-args)
+                        '()))
          ;; Split each string on whitespace for member comparison later
          (flat-extra-args
           (cl-mapcan (lambda (s)
@@ -420,7 +427,7 @@ set `aidermacs-default-chat-mode' to 'architect' instead."
                                                      (expand-file-name file (aidermacs-project-root))))
                                 aidermacs-project-read-only-files))))))
            ;; Take the original aidermacs-extra-args instead of the flat ones
-           (final-args (append backend-args aidermacs-extra-args)))
+           (final-args (append custom-args backend-args aidermacs-extra-args)))
       (if (aidermacs--live-p buffer-name)
           (aidermacs-switch-to-buffer buffer-name)
         (aidermacs-run-backend aidermacs-program final-args buffer-name)
